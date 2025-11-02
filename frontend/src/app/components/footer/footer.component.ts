@@ -83,7 +83,7 @@ import { RouterModule } from '@angular/router';
               </div>
               <div class="contact-item">
                 <i class="fas fa-envelope"></i>
-                <span>info@grilli-restaurant.com</span>
+                <span>info&#64;grilli-restaurant.com</span>
               </div>
               <div class="contact-item">
                 <i class="fas fa-clock"></i>

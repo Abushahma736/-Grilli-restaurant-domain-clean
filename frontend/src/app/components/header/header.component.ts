@@ -1,7 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
+import { CartService } from '../../services/cart.service';
+import { AuthService } from '../../services/auth.service';
+import { User } from '../../dto/auth.dto';
+import { Subscription } from 'rxjs';
 
 /**
  * Header Component for Grilli Restaurant Management System
@@ -51,6 +55,13 @@ import { Router } from '@angular/router';
               <span class="cart-count">{{cartItemCount}}</span>
             </a>
             
+            <!-- Admin Panel Access -->
+            <div class="admin-access" *ngIf="isAdmin">
+              <a class="btn btn-warning" routerLink="/admin/dashboard">
+                <i class="fas fa-cog"></i> Admin Panel
+              </a>
+            </div>
+            
             <!-- Authentication Actions -->
             <div class="auth-actions" *ngIf="!isAuthenticated">
               <a class="btn btn-outline-primary" routerLink="/login">Login</a>
@@ -78,11 +89,11 @@ import { Router } from '@angular/router';
                   <a class="dropdown-item" routerLink="/reservations">
                     <i class="fas fa-calendar-alt"></i> Reservations
                   </a>
-                  <div class="dropdown-divider"></div>
-                  <a class="dropdown-item admin-link" routerLink="/admin" *ngIf="isAdmin">
+                  <div class="dropdown-divider" *ngIf="isAdmin"></div>
+                  <a class="dropdown-item admin-link" routerLink="/admin/dashboard" *ngIf="isAdmin">
                     <i class="fas fa-cog"></i> Admin Panel
                   </a>
-                  <div class="dropdown-divider" *ngIf="isAdmin"></div>
+                  <div class="dropdown-divider"></div>
                   <a class="dropdown-item" (click)="logout()">
                     <i class="fas fa-sign-out-alt"></i> Logout
                   </a>
@@ -176,6 +187,31 @@ import { Router } from '@angular/router';
       font-weight: 600;
     }
     
+    .admin-access {
+      margin-right: 1rem;
+    }
+
+    .btn-warning {
+      background: #f39c12;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-warning:hover {
+      background: #e67e22;
+      transform: translateY(-2px);
+    }
+
     .auth-actions {
       display: flex;
       gap: 0.5rem;
@@ -320,17 +356,45 @@ import { Router } from '@angular/router';
     }
   `]
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit, OnDestroy {
   isMobileMenuOpen = false;
   isUserMenuOpen = false;
   isAuthenticated = false;
   isAdmin = false;
   userName = '';
   cartItemCount = 0;
+  currentUser: User | null = null;
+  private cartSubscription: Subscription | undefined;
+  private authSubscription: Subscription | undefined;
   
-  constructor(private router: Router) {
-    // TODO: Initialize from authentication service
-    this.checkAuthenticationStatus();
+  constructor(
+    private router: Router,
+    private cartService: CartService,
+    private authService: AuthService
+  ) {}
+  
+  ngOnInit(): void {
+    // Subscribe to cart changes to update count
+    this.cartSubscription = this.cartService.getCartCount().subscribe(count => {
+      this.cartItemCount = count;
+    });
+    
+    // Subscribe to authentication state changes
+    this.authSubscription = this.authService.currentUser$.subscribe(user => {
+      this.currentUser = user;
+      this.isAuthenticated = this.authService.isAuthenticated();
+      this.isAdmin = this.authService.isAdmin();
+      this.userName = user ? `${user.firstName} ${user.lastName}` : '';
+    });
+  }
+  
+  ngOnDestroy(): void {
+    if (this.cartSubscription) {
+      this.cartSubscription.unsubscribe();
+    }
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
+    }
   }
   
   toggleMobileMenu(): void {
@@ -342,21 +406,9 @@ export class HeaderComponent {
   }
   
   logout(): void {
-    // TODO: Implement logout functionality
-    localStorage.removeItem('auth_token');
-    this.isAuthenticated = false;
-    this.isAdmin = false;
-    this.userName = '';
+    this.authService.logout();
+    this.isMobileMenuOpen = false;
+    this.isUserMenuOpen = false;
     this.router.navigate(['/home']);
-  }
-  
-  private checkAuthenticationStatus(): void {
-    const token = localStorage.getItem('auth_token');
-    if (token) {
-      // TODO: Decode JWT token and get user info
-      this.isAuthenticated = true;
-      this.userName = 'John Doe'; // Placeholder
-      this.isAdmin = false; // TODO: Check from token
-    }
   }
 }

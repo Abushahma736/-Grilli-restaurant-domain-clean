@@ -1,5 +1,6 @@
 package com.grilli.restaurant.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -45,6 +46,12 @@ public class Order {
     @Column(name = "contact_phone", length = 20)
     private String contactPhone;
     
+    @Column(name = "customer_name", length = 50)
+    private String customerName;
+    
+    @Column(name = "table_number", length = 10)
+    private String tableNumber;
+    
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -57,6 +64,7 @@ public class Order {
     private LocalDateTime estimatedDeliveryTime;
     
     // Relationships
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -119,6 +127,22 @@ public class Order {
     
     public void setContactPhone(String contactPhone) {
         this.contactPhone = contactPhone;
+    }
+    
+    public String getCustomerName() {
+        return customerName;
+    }
+    
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+    
+    public String getTableNumber() {
+        return tableNumber;
+    }
+    
+    public void setTableNumber(String tableNumber) {
+        this.tableNumber = tableNumber;
     }
     
     public LocalDateTime getCreatedAt() {

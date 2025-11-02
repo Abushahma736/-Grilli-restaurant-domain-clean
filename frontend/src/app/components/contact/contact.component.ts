@@ -53,7 +53,7 @@ import { FormsModule } from '@angular/forms';
                 <i class="fas fa-envelope"></i>
               </div>
               <h3>Email Us</h3>
-              <p>info@grilli-restaurant.com<br>reservations@grilli-restaurant.com</p>
+              <p>info&#64;grilli-restaurant.com<br>reservations&#64;grilli-restaurant.com</p>
             </div>
           </div>
         </div>

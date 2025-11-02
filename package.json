@@ -1,0 +1,48 @@
+{
+  "name": "grilli-restaurant-domain",
+  "version": "1.0.0",
+  "description": "Spring Boot + Angular Restaurant Management System - Domain Project",
+  "main": "index.js",
+  "scripts": {
+    "install-all": "npm run install-backend && npm run install-frontend",
+    "install-backend": "cd backend && mvn clean install",
+    "install-frontend": "cd frontend && npm install",
+    "start": "concurrently \"npm run start-backend\" \"npm run start-frontend\"",
+    "start-backend": "cd backend && mvn spring-boot:run",
+    "start-frontend": "cd frontend && ng serve",
+    "build": "npm run build-backend && npm run build-frontend",
+    "build-backend": "cd backend && mvn clean package",
+    "build-frontend": "cd frontend && ng build --prod",
+    "test": "npm run test-backend && npm run test-frontend",
+    "test-backend": "cd backend && mvn test",
+    "test-frontend": "cd frontend && ng test --watch=false --browsers=ChromeHeadless",
+    "clean": "npm run clean-backend && npm run clean-frontend",
+    "clean-backend": "cd backend && mvn clean",
+    "clean-frontend": "cd frontend && rm -rf dist node_modules",
+    "dev": "concurrently \"npm run start-backend\" \"npm run start-frontend\""
+  },
+  "keywords": [
+    "spring-boot",
+    "angular",
+    "restaurant-management",
+    "domain-project",
+    "java",
+    "typescript",
+    "mysql",
+    "jwt",
+    "rest-api"
+  ],
+  "author": "Abushahma736",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Abushahma736/grilli-restaurant.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Abushahma736/grilli-restaurant/issues"
+  },
+  "homepage": "https://github.com/Abushahma736/grilli-restaurant#readme"
+}

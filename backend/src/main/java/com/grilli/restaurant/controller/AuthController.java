@@ -29,7 +29,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*", maxAge = 3600)
+@CrossOrigin(origins = {"http://localhost:4200", "http://127.0.0.1:4200"}, maxAge = 3600)
 public class AuthController {
     
     @Autowired
@@ -61,6 +61,7 @@ public class AuthController {
             
             // Create new user
             User user = new User();
+            user.setUsername(request.getEmail().split("@")[0]); // Use email prefix as username
             user.setFirstName(request.getFirstName());
             user.setLastName(request.getLastName());
             user.setEmail(request.getEmail());

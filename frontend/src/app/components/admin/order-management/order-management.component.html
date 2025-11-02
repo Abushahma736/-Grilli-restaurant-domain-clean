@@ -1,0 +1,108 @@
+<div class="order-management">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Order Management</h1>
+      <p>Manage customer orders, status updates, and order processing</p>
+    </div>
+
+    <!-- Order Statistics -->
+    <div class="statistics-section">
+      <div class="stat-card">
+      <div class="stat-number">{{totalOrders}}</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{activeOrders}}</div>
+        <div class="stat-label">Active Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{completedOrders}}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">${{totalRevenue}}</div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+    </div>
+
+    <!-- Filter Options -->
+    <div class="filter-section">
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label>Status:</label>
+          <select (change)="filterByStatus($event)">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="preparing">Preparing</option>
+            <option value="ready">Ready</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>Date Range:</label>
+          <input type="date" (change)="filterByDate($event)">
+        </div>
+        
+        <div class="filter-group">
+          <button class="btn btn-secondary" (click)="clearFilters()">Clear Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="orders-section">
+      <div class="orders-container">
+        <div class="orders-grid">
+          <div class="order-card" *ngFor="let order of orders">
+            <div class="order-header">
+              <span class="order-id">#{{order.id}}</span>
+              <span class="order-amount">${{order.totalAmount}}</span>
+            </div>
+            
+            <div class="order-info">
+              <p><strong>Customer:</strong> {{order.customer}}</p>
+              <p><strong>Status:</strong> 
+                <span class="status-badge status-{{order.status}}">{{order.status | titlecase}}</span>
+              </p>
+              <p><strong>Date:</strong> {{order.orderDate}}</p>
+              <p><strong>Time:</strong> {{order.orderTime}}</p>
+            </div>
+            
+            <div class="order-items">
+              <h4>Items:</h4>
+              <div class="item-list">
+                <div class="order-item" *ngFor="let item of order.items">
+                  <span class="item-quantity">{{item.quantity}}x</span>
+                  <span class="item-name">{{item.name}}</span>
+                  <span class="item-price">${{item.price}}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="order-notes" *ngIf="order.notes">
+              <p><strong>Notes:</strong> {{order.notes}}</p>
+            </div>
+            
+            <div class="order-actions">
+              <button class="btn btn-small" (click)="viewOrderDetails(order)">View</button>
+              <button class="btn btn-small btn-primary" (click)="updateOrderStatus(order)" *ngIf="order.status !== 'completed'">
+                Update
+              </button>
+              <button class="btn btn-small btn-danger" (click)="cancelOrder(order)" *ngIf="order.status !== 'completed'">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="empty-state" *ngIf="orders.length === 0">
+          <p>No orders found for the selected filters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

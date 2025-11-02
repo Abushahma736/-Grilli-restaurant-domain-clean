@@ -44,7 +44,7 @@ import { CommonModule } from '@angular/common';
               </p>
             </div>
             <div class="story-image">
-              <img src="/assets/images/restaurant-interior.jpg" alt="Restaurant Interior">
+              <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop" alt="Restaurant Interior">
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@ import { CommonModule } from '@angular/common';
           <div class="team-grid">
             <div class="team-member">
               <div class="member-photo">
-                <img src="/assets/images/chef-1.jpg" alt="Head Chef">
+                <img src="https://images.unsplash.com/photo-1556909114-3c7a3c64da78?w=300&h=300&fit=crop" alt="Head Chef">
               </div>
               <h3>Chef Maria Rodriguez</h3>
               <p class="member-role">Head Chef</p>
@@ -106,7 +106,7 @@ import { CommonModule } from '@angular/common';
             
             <div class="team-member">
               <div class="member-photo">
-                <img src="/assets/images/manager-1.jpg" alt="Restaurant Manager">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop" alt="Restaurant Manager">
               </div>
               <h3>John Smith</h3>
               <p class="member-role">Restaurant Manager</p>
@@ -115,7 +115,7 @@ import { CommonModule } from '@angular/common';
             
             <div class="team-member">
               <div class="member-photo">
-                <img src="/assets/images/sommelier-1.jpg" alt="Sommelier">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop" alt="Sommelier">
               </div>
               <h3>Sarah Johnson</h3>
               <p class="member-role">Sommelier</p>

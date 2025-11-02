@@ -1,0 +1,147 @@
+<div class="menu-management">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Menu Management</h1>
+      <p>Add, edit, and manage restaurant menu items and categories</p>
+      <button class="btn btn-primary" (click)="showAddForm = !showAddForm">
+        {{ showAddForm ? 'Cancel' : 'Add New Item' }}
+      </button>
+    </div>
+
+    <!-- Add/Edit Form -->
+    <div class="add-form" *ngIf="showAddForm">
+      <div class="form-card">
+        <h3>Add/Edit Menu Item</h3>
+        <form (ngSubmit)="saveMenuItem()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Item Name</label>
+              <input type="text" class="form-input" [(ngModel)]="formData.name" name="name" required>
+            </div>
+            <div class="form-group">
+              <label>Price</label>
+              <input type="number" class="form-input" [(ngModel)]="formData.price" name="price" step="0.01" required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category</label>
+              <select class="form-input" [(ngModel)]="formData.category" name="category" required>
+                <option value="">Select Category</option>
+                <option *ngFor="let category of categories" [value]="category.name">{{category.name}}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Preparation Time (minutes)</label>
+              <input type="number" class="form-input" [(ngModel)]="formData.preparationTime" name="preparationTime" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-input" [(ngModel)]="formData.description" name="description" rows="3"></textarea>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Image URL</label>
+              <input type="url" class="form-input" [(ngModel)]="formData.imageUrl" name="imageUrl">
+            </div>
+          </div>
+          
+          <div class="form-checkboxes">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="formData.isAvailable" name="isAvailable">
+              Available
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="formData.isFeatured" name="isFeatured">
+              Featured Item
+            </label>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Item</button>
+            <button type="button" class="btn btn-secondary" (click)="resetForm()">Reset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="categories-section">
+      <h3>Categories</h3>
+      <div class="categories-grid">
+        <div *ngFor="let category of categories" class="category-card">
+          <h4>{{category.name}}</h4>
+          <small>{{category.description}}</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Items Grid -->
+    <div class="menu-items-section">
+      <h3>Menu Items</h3>
+      
+      <!-- Filter Options -->
+      <div class="filter-options">
+        <div class="filter-group">
+          <label>Filter by Category:</label>
+          <select (change)="filterByCategory($event)">
+            <option value="">All Categories</option>
+            <option *ngFor="let category of categories" [value]="category.name">{{category.name}}</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>Show Only:</label>
+          <label class="checkbox-label">
+            <input type="checkbox" (change)="toggleFeaturedFilter($event)"> 
+            Featured Items
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" (change)="toggleAvailableFilter($event)"> 
+            Available Only
+          </label>
+        </div>
+      </div>
+
+      <!-- Menu Items Grid -->
+      <div class="menu-grid">
+        <div class="menu-item-card" *ngFor="let item of menuItems; trackBy: trackByItemId">
+          <div class="item-content">
+            <div class="item-header">
+              <h3 class="item-name">{{item.name}}</h3>
+              <span class="item-price">${{item.price}}</span>
+            </div>
+            
+            <p class="item-description">{{item.description}}</p>
+            
+            <div class="item-meta">
+              <span class="item-category">{{item.category}}</span>
+              <span class="item-time">{{item.preparationTime}} min</span>
+            </div>
+            
+            <div class="item-status">
+              <span class="status-badge" [class.available]="item.isAvailable" [class.unavailable]="!item.isAvailable">
+                {{item.isAvailable ? 'Available' : 'Unavailable'}}
+              </span>
+              <span class="featured-badge" *ngIf="item.isFeatured">Featured</span>
+            </div>
+          </div>
+          
+          <div class="item-actions">
+            <button class="btn btn-small" (click)="editMenuItem(item)">Edit</button>
+            <button class="btn btn-small btn-danger" (click)="deleteMenuItem(item)">Delete</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="empty-state" *ngIf="menuItems.length === 0">
+        <p>No menu items found. Add some items to get started!</p>
+      </div>
+    </div>
+  </div>
+</div>

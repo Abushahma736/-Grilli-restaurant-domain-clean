@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -24,7 +25,7 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/api/feedback")
-@CrossOrigin(origins = "*", maxAge = 3600)
+@CrossOrigin(origins = {"http://localhost:4200", "http://127.0.0.1:4200"}, maxAge = 3600)
 public class FeedbackController {
     
     @Autowired
@@ -33,14 +34,79 @@ public class FeedbackController {
     @Autowired
     private UserRepository userRepository;
     
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    
     /**
-     * Submit Feedback
+     * Submit Feedback (Public - No Auth Required)
+     * 
+     * @param request Feedback submission request
+     * @return ResponseEntity with submitted feedback
+     */
+    @PostMapping
+    public ResponseEntity<?> submitFeedback(@RequestBody Map<String, Object> request) {
+        try {
+            System.out.println("=== FEEDBACK SUBMISSION ===");
+            System.out.println("Request received: " + request);
+            
+            // Get or create default customer user
+            User user = userRepository.findByEmail("customer@grilli.com")
+                .orElseGet(() -> {
+                    System.out.println("Creating default customer user for feedback");
+                    User defaultUser = new User();
+                    defaultUser.setUsername("customer_default");
+                    defaultUser.setEmail("customer@grilli.com");
+                    defaultUser.setPassword(passwordEncoder.encode("customer123"));
+                    defaultUser.setFirstName("Customer");
+                    defaultUser.setLastName("User");
+                    defaultUser.setPhone("1234567890");
+                    defaultUser.setRole(Role.CUSTOMER);
+                    defaultUser.setIsActive(true);
+                    return userRepository.save(defaultUser);
+                });
+            
+            // Create new feedback
+            Feedback feedback = new Feedback();
+            feedback.setUser(user);
+            feedback.setRating((Integer) request.get("rating"));
+            feedback.setComment((String) request.get("comment"));
+            feedback.setSubject((String) request.get("subject"));
+            feedback.setStatus(FeedbackStatus.PENDING);
+            feedback.setIsPublic(false);
+            
+            // Save feedback to database
+            Feedback savedFeedback = feedbackRepository.save(feedback);
+            System.out.println("Feedback saved to database with ID: " + savedFeedback.getId());
+            
+            // Create response
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", savedFeedback.getId());
+            response.put("status", "SUCCESS");
+            response.put("message", "Feedback submitted successfully! Thank you for your review.");
+            response.put("rating", savedFeedback.getRating());
+            response.put("subject", savedFeedback.getSubject());
+            response.put("feedbackStatus", savedFeedback.getStatus().toString());
+            response.put("timestamp", LocalDateTime.now());
+            
+            System.out.println("Feedback submission completed successfully! ID: " + savedFeedback.getId());
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("Error in feedback submission: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(createErrorResponse("Error submitting feedback: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * Submit Feedback (Authenticated)
      * 
      * @param request Feedback submission request
      * @return ResponseEntity with submitted feedback
      */
     @PostMapping("/submit")
-    public ResponseEntity<?> submitFeedback(@Valid @RequestBody SubmitFeedbackRequest request) {
+    public ResponseEntity<?> submitFeedbackAuth(@Valid @RequestBody SubmitFeedbackRequest request) {
         try {
             // Get current user
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

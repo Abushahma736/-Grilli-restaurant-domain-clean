@@ -1,0 +1,161 @@
+<div class="cart-page">
+  <div class="container">
+    <div class="cart-header">
+      <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+      <button class="btn btn-secondary" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i> Continue Shopping
+      </button>
+    </div>
+
+    <div class="cart-content" *ngIf="cartItems.length > 0; else emptyCart">
+      <!-- Cart Items -->
+      <div class="cart-items">
+        <div class="cart-item" *ngFor="let item of cartItems">
+          <div class="item-image">
+            <img [src]="item.imageUrl" [alt]="item.name" (error)="onImageError($event)">
+          </div>
+          <div class="item-details">
+            <h4>{{ item.name }}</h4>
+            <p class="item-price">{{ item.price | currency:'INR':'symbol':'1.2-2' }}</p>
+          </div>
+          <div class="item-quantity">
+            <button class="btn-quantity" (click)="updateQuantity(item.id, item.quantity - 1)">-</button>
+            <input 
+              type="number" 
+              [value]="item.quantity" 
+              (blur)="updateQuantityFromInput(item.id, $event.target)"
+              min="1" 
+              max="10"
+              class="quantity-input">
+            <button class="btn-quantity" (click)="updateQuantity(item.id, item.quantity + 1)">+</button>
+          </div>
+          <div class="item-total">
+            {{ (item.price * item.quantity) | currency:'INR':'symbol':'1.2-2' }}
+          </div>
+          <button class="btn-remove" (click)="removeItem(item.id)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span>{{ subtotal | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax (10%):</span>
+          <span>{{ tax | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total:</span>
+          <span>{{ total | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+        
+        <button 
+          class="btn btn-primary btn-order" 
+          (click)="placeOrder()"
+          [disabled]="isPlacingOrder">
+          <i class="fas fa-check" *ngIf="!isPlacingOrder"></i>
+          <i class="fas fa-spinner fa-spin" *ngIf="isPlacingOrder"></i>
+          {{ isPlacingOrder ? 'Placing Order...' : 'Place Order' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Customer Details Form Modal -->
+    <div class="customer-form-overlay" *ngIf="showCustomerForm" (click)="cancelOrder()">
+      <div class="customer-form-modal" (click)="$event.stopPropagation()">
+        <div class="customer-form-header">
+          <h3><i class="fas fa-user"></i> Customer Details</h3>
+          <button class="btn-close" (click)="cancelOrder()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <div class="customer-form-content">
+          <form (ngSubmit)="confirmOrder()">
+            <div class="form-group">
+              <label for="customerName">Customer Name *</label>
+              <input 
+                type="text" 
+                id="customerName" 
+                [(ngModel)]="customerName" 
+                name="customerName"
+                class="form-control"
+                placeholder="Enter your full name"
+                required>
+            </div>
+            
+            <div class="form-group">
+              <label for="tableNumber">Table Number *</label>
+              <input 
+                type="text" 
+                id="tableNumber" 
+                [(ngModel)]="tableNumber" 
+                name="tableNumber"
+                class="form-control"
+                placeholder="e.g., Table 5, Booth 3"
+                required>
+            </div>
+            
+            <div class="form-group">
+              <label for="contactPhone">Contact Phone *</label>
+              <input 
+                type="tel" 
+                id="contactPhone" 
+                [(ngModel)]="contactPhone" 
+                name="contactPhone"
+                class="form-control"
+                placeholder="e.g., 123-456-7890"
+                required>
+            </div>
+            
+            <div class="form-group">
+              <label for="specialInstructions">Special Instructions</label>
+              <textarea 
+                id="specialInstructions" 
+                [(ngModel)]="specialInstructions" 
+                name="specialInstructions"
+                class="form-control"
+                rows="3"
+                placeholder="Any special requests or notes for your order..."></textarea>
+            </div>
+            
+            <div class="order-summary">
+              <h4>Order Summary</h4>
+              <div class="summary-row">
+                <span>Items: {{ cartItems.length }}</span>
+                <span>Total: {{ total | currency:'INR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+            
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" (click)="cancelOrder()">
+                <i class="fas fa-times"></i> Cancel
+              </button>
+              <button type="submit" class="btn btn-primary" [disabled]="isPlacingOrder">
+                <i class="fas fa-check" *ngIf="!isPlacingOrder"></i>
+                <i class="fas fa-spinner fa-spin" *ngIf="isPlacingOrder"></i>
+                {{ isPlacingOrder ? 'Placing Order...' : 'Confirm Order' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty Cart Template -->
+    <ng-template #emptyCart>
+      <div class="empty-cart">
+        <i class="fas fa-shopping-cart fa-5x"></i>
+        <h3>Your cart is empty</h3>
+        <p>Add some delicious items from our menu!</p>
+        <button class="btn btn-primary" (click)="goToMenu()">
+          <i class="fas fa-utensils"></i> Browse Menu
+        </button>
+      </div>
+    </ng-template>
+  </div>
+</div>

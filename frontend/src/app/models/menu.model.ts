@@ -9,7 +9,7 @@
  * Category Interface
  */
 export interface Category {
-  id?: number;
+  id: number;
   name: string;
   description?: string;
   isActive: boolean;
@@ -21,7 +21,7 @@ export interface Category {
  * Menu Item Interface
  */
 export interface MenuItem {
-  id?: number;
+  id: number;
   name: string;
   description?: string;
   price: number;

@@ -1,18 +1,16 @@
 # Grilli Restaurant Management System Configuration
 server:
   port: 8080
-  servlet:
-    context-path: /api
 
 spring:
   application:
     name: grilli-restaurant-management
   
-  # Database Configuration
+# MySQL Database Configuration
   datasource:
-    url: jdbc:mysql://localhost:3306/grilli_restaurant?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/restaurant_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
     username: root
-    password: your_mysql_password
+    password: Abush#123
     driver-class-name: com.mysql.cj.jdbc.Driver
   
   # JPA Configuration
@@ -24,6 +22,8 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
+        hbm2ddl:
+          auto: update
     database-platform: org.hibernate.dialect.MySQL8Dialect
   
   # Security Configuration

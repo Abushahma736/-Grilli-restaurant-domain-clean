@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 
 /**
  * Home Component for Grilli Restaurant Management System
@@ -94,6 +94,20 @@ import { RouterModule } from '@angular/router';
                 Order online, make reservations, and manage your account with our user-friendly platform.
               </p>
             </div>
+            
+            <div class="feature-card feature-highlight" (click)="openFeedbackForm()">
+              <div class="feature-icon feature-icon-highlight">
+                <i class="fas fa-star"></i>
+              </div>
+              <h3 class="feature-title">Share Your Experience</h3>
+              <p class="feature-description">
+                We value your feedback! Share your dining experience and help us serve you better.
+              </p>
+              <div class="feature-action">
+                <span class="action-text">Give Feedback</span>
+                <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -123,7 +137,7 @@ import { RouterModule } from '@angular/router';
                 <h4 class="item-name">{{item.name}}</h4>
                 <p class="item-description">{{item.description}}</p>
                 <div class="item-footer">
-                  <span class="item-price">${{item.price}}</span>
+                  <span class="item-price">{{ item.price | currency:'INR':'symbol':'1.2-2' }}</span>
                   <div class="item-rating">
                     <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]"></i>
                   </div>
@@ -162,6 +176,12 @@ import { RouterModule } from '@angular/router';
           </div>
         </div>
       </section>
+      
+      <!-- Floating Feedback Button -->
+      <a (click)="openFeedbackForm()" class="floating-feedback-btn" title="Share Your Feedback">
+        <i class="fas fa-comment-dots"></i>
+        <span class="feedback-text">Feedback</span>
+      </a>
     </div>
   `,
   styles: [`
@@ -216,7 +236,7 @@ import { RouterModule } from '@angular/router';
       right: 0;
       width: 50%;
       height: 100%;
-      background: url('/assets/images/hero-bg.jpg') center/cover;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     }
     
     .hero-overlay {
@@ -273,6 +293,36 @@ import { RouterModule } from '@angular/router';
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
     }
     
+    .feature-card.feature-highlight {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: var(--white);
+      cursor: pointer;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .feature-card.feature-highlight::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: all 0.5s ease;
+    }
+    
+    .feature-card.feature-highlight:hover::before {
+      transform: translate(-30%, -30%) scale(1.2);
+    }
+    
+    .feature-card.feature-highlight:hover {
+      transform: translateY(-15px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    }
+    
     .feature-icon {
       width: 80px;
       height: 80px;
@@ -284,6 +334,19 @@ import { RouterModule } from '@angular/router';
       margin: 0 auto 1.5rem;
       font-size: 2rem;
       color: var(--white);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .feature-icon-highlight {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      animation: rotate-star 3s linear infinite;
+    }
+    
+    @keyframes rotate-star {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.1); }
     }
     
     .feature-title {
@@ -291,11 +354,47 @@ import { RouterModule } from '@angular/router';
       font-weight: 600;
       margin-bottom: 1rem;
       color: var(--dark-color);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .feature-highlight .feature-title {
+      color: var(--white);
     }
     
     .feature-description {
       color: var(--gray-600);
       line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .feature-highlight .feature-description {
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    .feature-action {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      color: var(--white);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .action-text {
+      font-size: 1.1rem;
+    }
+    
+    .feature-action i {
+      transition: transform 0.3s ease;
+    }
+    
+    .feature-highlight:hover .feature-action i {
+      transform: translateX(5px);
     }
     
     /* Featured Menu Section */
@@ -436,6 +535,52 @@ import { RouterModule } from '@angular/router';
       transition: all 0.3s ease;
     }
     
+    /* Floating Feedback Button */
+    .floating-feedback-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      color: var(--white);
+      border-radius: 50px;
+      padding: 15px 25px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+    }
+    
+    .floating-feedback-btn:hover {
+      background: linear-gradient(135deg, #f7931e 0%, #ff6b35 100%);
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 12px 35px rgba(255, 107, 53, 0.6);
+    }
+    
+    .floating-feedback-btn i {
+      font-size: 1.5rem;
+    }
+    
+    .feedback-text {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+      }
+      50% {
+        box-shadow: 0 8px 35px rgba(255, 107, 53, 0.7);
+      }
+    }
+    
     /* Responsive Design */
     @media (max-width: 768px) {
       .hero-title {
@@ -476,6 +621,20 @@ import { RouterModule } from '@angular/router';
         flex-direction: column;
         align-items: center;
       }
+      
+      .floating-feedback-btn {
+        bottom: 20px;
+        right: 20px;
+        padding: 12px 20px;
+      }
+      
+      .feedback-text {
+        font-size: 0.9rem;
+      }
+      
+      .floating-feedback-btn i {
+        font-size: 1.3rem;
+      }
     }
   `]
 })
@@ -486,7 +645,7 @@ export class HomeComponent {
       name: 'Grilled Salmon',
       description: 'Fresh Atlantic salmon grilled to perfection with herbs and lemon',
       price: 24.99,
-      imageUrl: '/assets/images/salmon.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=300&fit=crop',
       rating: 5
     },
     {
@@ -494,7 +653,7 @@ export class HomeComponent {
       name: 'Beef Tenderloin',
       description: 'Premium beef tenderloin with roasted vegetables and red wine sauce',
       price: 32.99,
-      imageUrl: '/assets/images/beef.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=300&fit=crop',
       rating: 5
     },
     {
@@ -502,8 +661,17 @@ export class HomeComponent {
       name: 'Vegetarian Pasta',
       description: 'Fresh pasta with seasonal vegetables in a creamy tomato sauce',
       price: 18.99,
-      imageUrl: '/assets/images/pasta.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1458259227738-c98e5df8bcbb?w=400&h=300&fit=crop',
       rating: 4
     }
   ];
+
+  constructor(private router: Router) {}
+
+  /**
+   * Navigate to the feedback page
+   */
+  openFeedbackForm(): void {
+    this.router.navigate(['/feedback']);
+  }
 }

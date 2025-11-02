@@ -1,0 +1,74 @@
+<div class="menu-page">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Our Menu</h1>
+      <p>Discover our delicious selection of dishes made with fresh ingredients</p>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="category-filter">
+      <button 
+        *ngFor="let category of categories" 
+        [class.active]="selectedCategory === category.id"
+        (click)="filterByCategory(category.id)"
+        class="category-btn">
+        {{category.name}}
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading menu items...</p>
+    </div>
+
+    <!-- Menu Items Grid -->
+    <div *ngIf="!isLoading" class="menu-grid">
+      <div 
+        *ngFor="let item of getFilteredItems()" 
+        class="menu-item-card"
+        [class.featured]="item.isFeatured">
+        
+        <div class="item-image">
+          <img 
+            [src]="item.imageUrl || defaultImage" 
+            [alt]="item.name"
+            (error)="onImageError($event)"
+            loading="lazy">
+          <div *ngIf="item.isFeatured" class="featured-badge">Featured</div>
+        </div>
+        
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">{{item.name}}</h3>
+            <span class="item-price">{{ item.price | currency:'INR':'symbol':'1.2-2' }}</span>
+          </div>
+          
+          <p class="item-description">{{item.description}}</p>
+          
+          <div class="item-meta">
+            <span class="item-category">{{item.category}}</span>
+            <span class="availability-status" [class.available]="item.isAvailable">
+              {{item.isAvailable ? 'Available' : 'Unavailable'}}
+            </span>
+          </div>
+          
+          <button 
+            class="order-btn" 
+            [disabled]="!item.isAvailable"
+            (click)="addToOrder(item)">
+            {{item.isAvailable ? 'Add to Order' : 'Unavailable'}}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && getFilteredItems().length === 0" class="empty-state">
+      <div class="empty-icon">🍽️</div>
+      <h3>No Items Found</h3>
+      <p>No menu items found for the selected category.</p>
+    </div>
+  </div>
+</div>

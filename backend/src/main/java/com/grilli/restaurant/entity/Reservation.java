@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
 
@@ -25,9 +26,11 @@ public class Reservation {
     private Long id;
     
     @NotNull(message = "Reservation date is required")
-    @Future(message = "Reservation date must be in the future")
     @Column(name = "reservation_date", nullable = false)
     private LocalDateTime reservationDate;
+    
+    @Column(name = "reservation_date_time", nullable = false)
+    private LocalDateTime reservationDateTime;
     
     @NotNull(message = "Party size is required")
     @Min(value = 1, message = "Party size must be at least 1")
@@ -62,6 +65,7 @@ public class Reservation {
     // Relationships
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
+    @JsonIgnore
     private User user;
     
     // Constructors
@@ -88,6 +92,15 @@ public class Reservation {
     
     public void setReservationDate(LocalDateTime reservationDate) {
         this.reservationDate = reservationDate;
+        this.reservationDateTime = reservationDate; // Set both fields to same value
+    }
+    
+    public LocalDateTime getReservationDateTime() {
+        return reservationDateTime;
+    }
+    
+    public void setReservationDateTime(LocalDateTime reservationDateTime) {
+        this.reservationDateTime = reservationDateTime;
     }
     
     public Integer getPartySize() {

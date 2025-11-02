@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of, from } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { MockApiService } from './mock-api.service';
 
 /**
  * API Service for Grilli Restaurant Management System
@@ -18,8 +20,28 @@ import { environment } from '../../environments/environment';
 export class ApiService {
   
   private readonly baseUrl = environment.apiUrl;
+  private backendAvailable = true;
   
-  constructor(private http: HttpClient) { }
+  constructor(
+    private http: HttpClient,
+    private mockApi: MockApiService
+  ) {
+    // Check backend availability on startup
+    this.checkBackendAvailability();
+  }
+
+  private checkBackendAvailability() {
+    this.http.get(`${this.baseUrl}/quick-health`).subscribe({
+      next: () => {
+        this.backendAvailable = true;
+        console.log('✅ Backend connected');
+      },
+      error: () => {
+        this.backendAvailable = false;
+        console.log('⚠️ Backend offline - Using mock data');
+      }
+    });
+  }
   
   /**
    * Get authentication headers with JWT token
@@ -111,5 +133,154 @@ export class ApiService {
    */
   healthCheck(): Observable<any> {
     return this.http.get(`${this.baseUrl}/health`);
+  }
+
+  // Admin Management Methods
+
+  /**
+   * Get all users (admin only)
+   */
+  getUsers(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/api/admin/users`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Update user (admin only)
+   */
+  updateUser(userId: number, userData: any): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/api/admin/users/${userId}`, userData, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(() => of({}))
+    );
+  }
+
+  /**
+   * Update order status (admin only)
+   */
+  updateOrderStatus(orderId: number, status: string): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/api/admin/orders/${orderId}/status`, { status }).pipe(
+      catchError(() => of({}))
+    );
+  }
+
+  /**
+   * Update reservation status (admin only)
+   */
+  updateReservationStatus(reservationId: number, status: string): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/api/admin/reservations/${reservationId}/status`, { status }).pipe(
+      catchError(() => of({}))
+    );
+  }
+
+  /**
+   * Get menu items (Public)
+   */
+  getMenuItemsPublic(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/api/menu`).pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Get all menu items (Admin)
+   */
+  getMenuItems(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/api/admin/menu`).pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Create menu item (admin only)
+   */
+  createMenuItem(menuItem: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/api/admin/menu`, menuItem).pipe(
+      catchError((error) => {
+        console.error('Error creating menu item:', error);
+        // Re-throw the error so the component can handle it properly
+        throw error;
+      })
+    );
+  }
+
+  /**
+   * Update menu item (admin only)
+   */
+  updateMenuItem(menuItemId: number, menuItem: any): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/api/admin/menu/${menuItemId}`, menuItem).pipe(
+      catchError((error) => {
+        console.error('Error updating menu item:', error);
+        // Re-throw the error so the component can handle it properly
+        throw error;
+      })
+    );
+  }
+
+  /**
+   * Delete menu item (Admin)
+   */
+  deleteMenuItem(menuItemId: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/api/admin/menu/${menuItemId}`).pipe(
+      catchError(() => of({}))
+    );
+  }
+
+  /**
+   * Delete order (Admin)
+   */
+  deleteOrder(orderId: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/api/admin/orders/${orderId}`).pipe(
+      catchError(() => of({}))
+    );
+  }
+
+  /**
+   * Get all orders (Admin)
+   */
+  getOrders(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/api/admin/orders`).pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Get all reservations (Admin)
+   */
+  getReservations(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/api/admin/reservations`).pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Delete reservation (Admin)
+   */
+  deleteReservation(reservationId: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/api/admin/reservations/${reservationId}`).pipe(
+      catchError(() => of({}))
+    );
+  }
+
+  /**
+   * Update user status (Admin)
+   */
+  updateUserStatus(userId: number, isActive: boolean): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/api/admin/users/${userId}/status`, { isActive }).pipe(
+      catchError(() => of({}))
+    );
+  }
+
+  /**
+   * Delete user (Admin)
+   */
+  deleteUser(userId: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/api/admin/users/${userId}`).pipe(
+      catchError(() => of({}))
+    );
   }
 }
